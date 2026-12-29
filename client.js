@@ -371,7 +371,8 @@ window.__ModuleLoader__.load({
   border-radius: 7px;
   background: var(--dsw-alias-bg-layer-3, #22242a);
 }
-.dsh-strata-root[data-expanded="1"] .dsh-strata-zoom { display: inline-flex; }
+.dsh-strata-root[data-expanded="1"] .dsh-strata-zoom,
+.dsh-strata-root:focus-within .dsh-strata-zoom { display: inline-flex; }
 .dsh-strata-zoom button {
   width: 19px;
   height: 17px;
@@ -464,6 +465,184 @@ window.__ModuleLoader__.load({
 body:has([aria-modal="true"]:not([hidden])) .dsh-strata-root.dsh-strata-root,
 body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall,
 body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hidden; }
+body:has([aria-modal="true"]:not([hidden])) .dsh-strata-help,
+body:has([aria-modal="true"]:not([hidden])) .dsh-strata-fallback,
+body:has([aria-modal="true"]:not([hidden])) .dsh-strata-tip { visibility: hidden; }
+/* Visually hidden live status for assistive technology (the wall already has
+   its own scoped copy; the map-level summary needs the same treatment). */
+.dsh-strata-sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* DOM rail used when a 2D context cannot be obtained. The native scrollbar
+   stays in place; these bands only keep the map's shape readable. */
+.dsh-strata-fallback-rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dsh-strata-fallback-band {
+  position: absolute;
+  border-radius: 1px;
+}
+/* Text/list equivalent of the map for a browser without a 2D canvas. */
+.dsh-strata-fallback {
+  position: fixed;
+  right: 64px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(340px, 42vw);
+  max-height: 60vh;
+  overflow: auto;
+  z-index: 89;
+  display: none;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 134, 142, .3));
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-3, #22242a);
+  color: var(--dsw-alias-label-primary, #e8eaed);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.dsh-strata-fallback[data-show="1"] { display: block; }
+.dsh-strata-fallback h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dsh-strata-fallback p {
+  margin: 0 0 6px;
+  color: var(--dsw-alias-label-tertiary, #adb2b8);
+  font-size: 11px;
+}
+.dsh-strata-fallback ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.dsh-strata-fallback button {
+  display: block;
+  width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.dsh-strata-fallback button:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 134, 142, .12));
+}
+/* Legend + settings popover opened by the "?" in the control cluster. */
+.dsh-strata-help {
+  position: fixed;
+  right: 64px;
+  bottom: 24px;
+  width: 280px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  z-index: 95;
+  display: none;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 134, 142, .3));
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-3, #22242a);
+  color: var(--dsw-alias-label-primary, #e8eaed);
+  font-size: 11.5px;
+  line-height: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+.dsh-strata-help[data-show="1"] { display: block; }
+.dsh-strata-help h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dsh-strata-legend {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.dsh-strata-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--dsw-alias-label-secondary, #cfd3d8);
+}
+.dsh-strata-swatch {
+  flex: none;
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--dsh-strata-assistant);
+}
+.dsh-strata-swatch[data-tone="user"] { background: var(--dsh-strata-user); }
+.dsh-strata-swatch[data-tone="assistant"] { background: var(--dsh-strata-assistant); }
+.dsh-strata-swatch[data-tone="tool"] { background: var(--dsh-strata-tool); width: 10px; height: 4px; }
+.dsh-strata-swatch[data-tone="command"] { background: var(--dsh-strata-command); }
+.dsh-strata-swatch[data-tone="warn"] { background: var(--dsh-strata-warn); }
+.dsh-strata-swatch[data-tone="error"] { background: var(--dsh-strata-error); }
+.dsh-strata-swatch[data-tone="context"] { background: var(--dsh-strata-context); opacity: .45; }
+.dsh-strata-swatch[data-tone="rule"] { height: 2px; background: var(--dsh-strata-mark); }
+.dsh-strata-swatch[data-tone="fold"] {
+  height: 8px;
+  background: repeating-linear-gradient(45deg, var(--dsh-strata-error) 0 2px, transparent 2px 4px);
+}
+.dsh-strata-help label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dsw-alias-label-secondary, #cfd3d8);
+  cursor: pointer;
+}
+.dsh-strata-helphint {
+  margin: 7px 0 0;
+  color: var(--dsw-alias-label-caption, #81858c);
+  font-size: 10.5px;
+}
+.dsh-strata-help button:focus-visible,
+.dsh-strata-fallback button:focus-visible { outline: 2px solid var(--dsh-strata-user); outline-offset: 1px; }
+/* Textual tooltip for failure / compaction / folded anchors. */
+.dsh-strata-tip {
+  position: fixed;
+  z-index: 96;
+  max-width: 260px;
+  display: none;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 134, 142, .3));
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-3, #22242a);
+  color: var(--dsw-alias-label-primary, #e8eaed);
+  font-size: 11.5px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+.dsh-strata-tip[data-show="1"] { display: block; }
+.dsh-strata-tipkind {
+  display: block;
+  margin-bottom: 1px;
+  font-weight: 600;
+  color: var(--dsh-strata-error);
+}
+.dsh-strata-tip[data-tone="mark"] .dsh-strata-tipkind { color: var(--dsh-strata-mark); }
 @media (prefers-reduced-motion: reduce) {
   .dsh-strata-root.dsh-strata-root, .dsh-strata-canvas,
   .dsh-strata-wallcard, .dsh-strata-older { transition: none; animation: none; }
@@ -532,6 +711,30 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         'railLabel': '会话地图：方向键滚动，Enter 打开线索墙',
         'cardLabel': '第 {i}/{n} 条发言：',
         'incomplete': '历史未能完整加载',
+        'help': '图例与设置',
+        'helpTitle': '地图图例与设置',
+        'helpHint': '双击轨道可固定展开 · Esc 关闭',
+        'legendUser': '我的消息 / 插话',
+        'legendReply': '模型回复',
+        'legendTool': '工具调用',
+        'legendCommand': '命令',
+        'legendWarn': '模型重试 / 输出被截断',
+        'legendError': '失败（回合或工具）',
+        'legendContext': '上下文注入',
+        'legendRule': '压缩边界',
+        'legendFold': '已折叠区域（保留失败/压缩标记）',
+        'keepNativeRail': '保留原生回合导航栏',
+        'summary': '会话地图：{prompts} 条发言，{failures} 处失败，{tools} 次工具调用；视口位于 {viewport}%。',
+        'summaryFolded': '折叠区域中另有 {n} 处失败标记。',
+        'summaryLoading': '正在加载更早的历史。',
+        'foldedLabel': '已折叠：{kinds}',
+        'foldedDetail': '此处有被折叠的内容：{kinds}',
+        'fallbackTitle': '会话地图（文字列表）',
+        'fallbackHint': '当前浏览器无法绘制地图画布，原生滚动条仍然可用。点击下方条目可跳转。',
+        'fallbackSummary': '共 {n} 处标记',
+        'failureExcerpt': '失败详情：',
+        'failureEmpty': '（没有可读的错误文本）',
+        'errorRowLabel': '失败',
       },
       en: {
         'user': 'Your message',
@@ -562,6 +765,30 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         'railLabel': 'Session map: arrow keys scroll, Enter opens the prompt wall',
         'cardLabel': 'Prompt {i} of {n}: ',
         'incomplete': 'History did not fully load',
+        'help': 'Legend and settings',
+        'helpTitle': 'Map legend and settings',
+        'helpHint': 'Double-click the rail to pin it open · Esc closes',
+        'legendUser': 'Your message / steering',
+        'legendReply': 'Model reply',
+        'legendTool': 'Tool call',
+        'legendCommand': 'Command',
+        'legendWarn': 'Model retry / output capped',
+        'legendError': 'Failure (turn or tool)',
+        'legendContext': 'Context injection',
+        'legendRule': 'Compaction boundary',
+        'legendFold': 'Folded region (failure/compaction kept visible)',
+        'keepNativeRail': 'Keep the native turn rail',
+        'summary': 'Session map: {prompts} prompts, {failures} failures, {tools} tool calls; viewport at {viewport}%.',
+        'summaryFolded': '{n} more failure marker(s) inside folded regions.',
+        'summaryLoading': 'Loading earlier history.',
+        'foldedLabel': 'Folded: {kinds}',
+        'foldedDetail': 'Folded content here: {kinds}',
+        'fallbackTitle': 'Session map (text list)',
+        'fallbackHint': 'This browser cannot paint the map canvas; the native scrollbar still works. Click an entry to jump.',
+        'fallbackSummary': '{n} markers',
+        'failureExcerpt': 'Failure details:',
+        'failureEmpty': '(no readable error text)',
+        'errorRowLabel': 'Failed',
       },
     }
 
@@ -630,6 +857,124 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
      */
     function isUserKind(kind) {
       return kind === 'user' || kind === 'steering'
+    }
+
+    /**
+     * Kinds whose disappearance from a folded turn would hide something the
+     * reader needs to see: failures and the boundaries where history was
+     * compacted away.
+     */
+    const FOLD_MARK_KINDS = {
+      'turn-error': true,
+      'turn-max-tokens': true,
+      'model-retry': true,
+      'compaction': true,
+      'manual-compaction': true,
+    }
+
+    /**
+     * Plan the visible markers for rows the host has hidden (folded turns,
+     * collapsed transcript ranges). Hidden rows are skipped when measuring
+     * real heights, but a hidden failure or compaction must not vanish from
+     * the map without a trace: each run of consecutive hidden rows that
+     * carries one or more of those kinds becomes one synthetic folded marker
+     * positioned at the last visible row above the run. A run with no visible
+     * neighbour above falls back to the next visible row (or 0 when nothing
+     * is visible at all), so the marker never disappears silently.
+     * @param rows - measured rows in document order: `{ kind, top, height, hidden, error }`.
+     * @param minHeight - floor height (content px) for the synthetic marker.
+     * @returns `{ bands, folded }` — `bands` is a fresh array of visible
+     *   rows with synthetic `{ kind, top, height, folded: true, foldedKinds,
+     *   error }` markers inserted in order; `folded` lists the markers.
+     */
+    function foldedBands(rows, minHeight) {
+      const floor = minHeight === undefined ? 12 : minHeight
+      const bands = []
+      const folded = []
+      let i = 0
+      let lastVisible = null
+      while (i < rows.length) {
+        const row = rows[i]
+        if (!row.hidden) {
+          const copy = Object.assign({}, row, { folded: false })
+          bands.push(copy)
+          lastVisible = copy
+          i += 1
+          continue
+        }
+        // Collect one run of consecutive hidden rows.
+        const start = i
+        const kinds = []
+        let failed = false
+        while (i < rows.length && rows[i].hidden) {
+          const r = rows[i]
+          if (FOLD_MARK_KINDS[r.kind] === true && kinds.indexOf(r.kind) === -1) kinds.push(r.kind)
+          if (r.error === true) failed = true
+          i += 1
+        }
+        if (kinds.length === 0 && !failed) continue
+        if (kinds.length === 0) kinds.push('turn-error')
+        // Position: just below the last visible row above the run, or at the
+        // next visible row's top, or at the top of the transcript.
+        const anchor = lastVisible !== null
+          ? lastVisible.top + lastVisible.height
+          : (i < rows.length ? rows[i].top : (rows[start].top || 0))
+        const marker = {
+          kind: kinds[0] || 'turn-error',
+          top: anchor,
+          height: Math.max(floor, 12),
+          hidden: false,
+          folded: true,
+          foldedKinds: kinds,
+          error: failed || kinds.indexOf('turn-error') !== -1 || kinds.indexOf('turn-max-tokens') !== -1,
+          el: null,
+          userIndex: -1,
+          synthetic: true,
+        }
+        bands.push(marker)
+        folded.push(marker)
+      }
+      // Keep synthetic markers ordered alongside visible rows: a marker at
+      // the next visible row's top must sort before that row's band.
+      bands.sort((a, b) => (a.top - b.top) || ((a.folded === true ? 0 : 1) - (b.folded === true ? 0 : 1)))
+      for (let k = 0; k < bands.length; k += 1) bands[k].index = k
+      return { bands, folded }
+    }
+
+    /**
+     * Text equivalent of the map for screen readers: counts, failure state
+     * and viewport percentage in one sentence.
+     * @param summary - `{ prompts, failures, tools, viewport, hiddenFailures, loading, status }`.
+     * @param t - translation function.
+     * @returns the summary sentence.
+     */
+    function summarizeMap(summary, t) {
+      const s = summary || {}
+      const prompts = Math.max(0, s.prompts || 0)
+      const failures = Math.max(0, s.failures || 0)
+      const tools = Math.max(0, s.tools || 0)
+      const viewport = clamp(Math.round(s.viewport || 0), 0, 100)
+      const hiddenFailures = Math.max(0, s.hiddenFailures || 0)
+      let text = t('summary', { prompts, failures, tools, viewport })
+      if (hiddenFailures > 0) text += ' ' + t('summaryFolded', { n: hiddenFailures })
+      if (s.loading === true) text += ' ' + t('summaryLoading')
+      if (s.status) text += ' ' + s.status
+      return text
+    }
+
+    /**
+     * Short readable excerpt of a failure row: collapse whitespace, bound
+     * length, never return an empty string.
+     * @param raw - row text.
+     * @param max - character cap.
+     * @param empty - text to use when nothing rendered.
+     * @returns bounded excerpt.
+     */
+    function excerptOfText(raw, max, empty) {
+      const text = String(raw === undefined || raw === null ? '' : raw).replace(/\s+/g, ' ').trim()
+      const cap = max === undefined ? 180 : max
+      if (text === '') return empty === undefined ? '' : empty
+      return text.length > cap ? text.slice(0, cap) + '…' : text
     }
 
     // ── pure logic ────────────────────────────────────────────────────────
@@ -1161,6 +1506,14 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       const tr = i18n.t
       /** Label for a row kind, with the unknown-kind fallback. */
       const kindLabel = (kind) => tr(DICT.en[kind] !== undefined ? kind : 'unknown')
+      // Escape hatch for anyone who wants both navigators up at once. It is
+      // readable from localStorage and writable from the "?" popover.
+      let keepNativeTurnRail = false
+      try {
+        keepNativeTurnRail = window.localStorage.getItem(NATIVE_RAIL_KEY) === 'keep'
+      } catch {
+        // Storage refusal only costs the opt-out.
+      }
 
       const rail = doc.createElement('div')
       rail.className = 'dsh-strata-rail'
@@ -1203,6 +1556,15 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         button.setAttribute('aria-label', tr(z.key))
         zoomer.append(button)
       }
+      const helpButton = doc.createElement('button')
+      helpButton.type = 'button'
+      helpButton.dataset.strataHelp = '1'
+      helpButton.textContent = '?'
+      helpButton.title = tr('help')
+      helpButton.setAttribute('aria-label', tr('help'))
+      helpButton.setAttribute('aria-expanded', 'false')
+      helpButton.setAttribute('aria-controls', ID + '-help')
+      zoomer.append(helpButton)
       const loadbar = doc.createElement('div')
       loadbar.className = 'dsh-strata-loadbar'
       const older = doc.createElement('div')
@@ -1240,26 +1602,122 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       wallPagerBottom.className = 'dsh-strata-wallpager'
       wallBody.append(wallPagerTop, wallCards, wallPagerBottom)
       wall.append(wallLink, wallHead, wallBody)
-      doc.body.appendChild(wall)
-      rail.append(canvas, shadeTop, shadeBottom, lens, older, loadbar)
-      root.append(anchorsEl, rail, zoomer)
+      // Legend + settings popover ("?" in the control cluster). Everything
+      // the README documents about colour and the native turn rail is here,
+      // so neither needs devtools.
+      const helpPanel = doc.createElement('div')
+      helpPanel.className = 'dsh-strata-help'
+      helpPanel.id = ID + '-help'
+      helpPanel.setAttribute('role', 'dialog')
+      helpPanel.setAttribute('aria-label', tr('helpTitle'))
+      helpPanel.dataset.show = '0'
+      const helpTitle = doc.createElement('h2')
+      helpTitle.textContent = tr('helpTitle')
+      const LEGEND = [
+        { tone: 'user', key: 'legendUser' },
+        { tone: 'assistant', key: 'legendReply' },
+        { tone: 'tool', key: 'legendTool' },
+        { tone: 'command', key: 'legendCommand' },
+        { tone: 'warn', key: 'legendWarn' },
+        { tone: 'error', key: 'legendError' },
+        { tone: 'context', key: 'legendContext' },
+        { tone: 'rule', key: 'legendRule' },
+        { tone: 'fold', key: 'legendFold' },
+      ]
+      const legendList = doc.createElement('ul')
+      legendList.className = 'dsh-strata-legend'
+      for (const item of LEGEND) {
+        const li = doc.createElement('li')
+        const sw = doc.createElement('span')
+        sw.className = 'dsh-strata-swatch'
+        sw.dataset.tone = item.tone
+        sw.setAttribute('aria-hidden', 'true')
+        const label = doc.createElement('span')
+        label.dataset.legendKey = item.key
+        label.textContent = tr(item.key)
+        li.append(sw, label)
+        legendList.append(li)
+      }
+      const railToggleLabel = doc.createElement('label')
+      const railToggle = doc.createElement('input')
+      railToggle.type = 'checkbox'
+      railToggle.checked = keepNativeTurnRail
+      railToggle.dataset.strataNativeRail = '1'
+      const railToggleText = doc.createElement('span')
+      railToggleText.textContent = tr('keepNativeRail')
+      railToggleLabel.append(railToggle, railToggleText)
+      const helpHint = doc.createElement('p')
+      helpHint.className = 'dsh-strata-helphint'
+      helpHint.textContent = tr('helpHint')
+      helpPanel.append(helpTitle, legendList, railToggleLabel, helpHint)
+      // Textual tooltip for failure / compaction / folded anchors.
+      const tip = doc.createElement('div')
+      tip.className = 'dsh-strata-tip'
+      tip.id = ID + '-tip'
+      tip.setAttribute('role', 'tooltip')
+      tip.dataset.show = '0'
+      const tipKind = doc.createElement('span')
+      tipKind.className = 'dsh-strata-tipkind'
+      const tipBody = doc.createElement('span')
+      tipBody.className = 'dsh-strata-tipbody'
+      tip.append(tipKind, tipBody)
+      // DOM rail used only when a 2D context is unavailable.
+      const fallbackRail = doc.createElement('div')
+      fallbackRail.className = 'dsh-strata-fallback-rail'
+      fallbackRail.setAttribute('aria-hidden', 'true')
+      // Text/list equivalent of the map for a browser without a 2D canvas.
+      const fallbackPanel = doc.createElement('div')
+      fallbackPanel.className = 'dsh-strata-fallback'
+      fallbackPanel.setAttribute('role', 'region')
+      fallbackPanel.setAttribute('aria-label', tr('fallbackTitle'))
+      fallbackPanel.dataset.show = '0'
+      const fallbackTitle = doc.createElement('h2')
+      fallbackTitle.textContent = tr('fallbackTitle')
+      const fallbackHint = doc.createElement('p')
+      fallbackHint.textContent = tr('fallbackHint')
+      const fallbackList = doc.createElement('ul')
+      fallbackPanel.append(fallbackTitle, fallbackHint, fallbackList)
+      // Screen-reader summary: visually hidden, announced politely when the
+      // map's counts or the viewport percentage settle.
+      const srStatus = doc.createElement('div')
+      srStatus.className = 'dsh-strata-sr-status'
+      srStatus.setAttribute('role', 'status')
+      srStatus.setAttribute('aria-live', 'polite')
+      srStatus.setAttribute('aria-atomic', 'true')
+      doc.body.append(wall, helpPanel, tip, fallbackPanel)
+      rail.append(fallbackRail, canvas, shadeTop, shadeBottom, lens, older, loadbar)
+      root.append(anchorsEl, rail, zoomer, srStatus)
 
-      const g = canvas.getContext('2d')
       // The strata are painted once into an offscreen base and composited;
       // hover feedback is painted over the composite, so moving the pointer
       // along a 2000-band session redraws one band, not two thousand.
+      // A null (or throwing) 2D context is legal: canvas disabled, GPU/driver
+      // reset, memory pressure. It must never throw out of paint; the map
+      // degrades to a DOM rail + text list and keeps the native scrollbar.
+      let g = null
+      let gb = null
       const base = doc.createElement('canvas')
-      const gb = base.getContext('2d')
+      try {
+        g = canvas.getContext('2d')
+      } catch {
+        g = null
+      }
+      try {
+        gb = base.getContext('2d')
+      } catch {
+        gb = null
+      }
+      let canvasReady = g !== null && gb !== null
+      if (!canvasReady) {
+        canvas.style.display = 'none'
+        shadeTop.style.display = 'none'
+        shadeBottom.style.display = 'none'
+      }
+      /** Whether the native scrollbar thumb should be suppressed right now. */
+      let thumbHeld = false
       let baseSignature = ''
       const thumb = createThumbSuppressor(THUMB_VARS)
       const turnRail = createTurnRailSuppressor(doc, () => Date.now())
-      // Escape hatch for anyone who wants both navigators up at once.
-      let keepNativeTurnRail = false
-      try {
-        keepNativeTurnRail = window.localStorage.getItem(NATIVE_RAIL_KEY) === 'keep'
-      } catch {
-        // Storage refusal only costs the opt-out.
-      }
 
       let scroller = null
       let bands = []
@@ -1285,6 +1743,14 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       let anchorSignature = ''
       let activeAnchor = -1
       let userTotal = 0
+      /** Synthetic markers for folded rows that carry a failure/compaction. */
+      let foldedBandsList = []
+      /** Signature of the fallback rail/panel contents. */
+      let fallbackSignature = ''
+      /** Last aria-live text and when the last scroll event landed. */
+      let liveSummary = ''
+      let scrollAt = -Infinity
+      let srTimer = 0
       /** Bumped on a language switch so every dot rewrites its label. */
       let labelRev = 0
       let contentHeight = 1
@@ -1323,6 +1789,19 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       const schedule = () => {
         if (disposed || frame !== 0) return
         frame = window.requestAnimationFrame(paint)
+      }
+      /**
+       * Scroll settle tracker for the aria-live summary: every scroll event
+       * pushes the quiet window out, and the sentence is written once the
+       * reader stops (not on every frame of a glide).
+       */
+      const noteScroll = () => {
+        scrollAt = performance.now()
+        if (srTimer !== 0) window.clearTimeout(srTimer)
+        srTimer = window.setTimeout(() => {
+          srTimer = 0
+          if (!disposed) updateSummary()
+        }, 160)
       }
       const markDirty = () => {
         structureDirty = true
@@ -1455,7 +1934,9 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         if (found === scroller && found !== null && found.isConnected) return true
         if (scroller !== null) {
           thumb.release()
+          thumbHeld = false
           scroller.removeEventListener('scroll', schedule)
+          scroller.removeEventListener('scroll', noteScroll)
           scroller.removeEventListener('wheel', releasePin)
           scroller.removeEventListener('pointerdown', releasePin)
           resizeObserver.disconnect()
@@ -1474,6 +1955,7 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         scroller = found
         if (scroller === null) return false
         scroller.addEventListener('scroll', schedule, { passive: true })
+        scroller.addEventListener('scroll', noteScroll, { passive: true })
         scroller.addEventListener('wheel', releasePin, { passive: true })
         scroller.addEventListener('pointerdown', releasePin, { passive: true })
         resizeObserver.observe(scroller)
@@ -1502,7 +1984,12 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
        */
       function suppressNativeThumb(on) {
         if (scroller === null) return
-        if (on) thumb.hold(scroller)
+        // Without a 2D context the DOM fallback is not a scrollbar: the
+        // native thumb must stay so the transcript remains scrollable.
+        const want = on && canvasReady
+        if (want === thumbHeld) return
+        thumbHeld = want
+        if (want) thumb.hold(scroller)
         else thumb.release()
       }
 
@@ -1521,6 +2008,24 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         if (keepNativeTurnRail) return
         if (on) turnRail.hold()
         else turnRail.release()
+      }
+
+      /**
+       * Apply the "keep the native turn rail" switch from the "?" popover:
+       * persist it under the same key the console escape hatch uses, and
+       * hand the rail back or take it over immediately.
+       * @param next - whether to keep the host's rail.
+       */
+      function applyNativeRailChoice(next) {
+        keepNativeTurnRail = next === true
+        railToggle.checked = keepNativeTurnRail
+        try {
+          window.localStorage.setItem(NATIVE_RAIL_KEY, keepNativeTurnRail ? 'keep' : 'map')
+        } catch {
+          // Storage refusal only costs persistence.
+        }
+        if (keepNativeTurnRail) turnRail.release()
+        else if (root.dataset.show === '1') turnRail.hold()
       }
 
       /**
@@ -1606,8 +2111,10 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
           const owner = rowOf(mark)
           if (owner !== null) failed.add(owner)
         }
-        const next = []
-        const byEl = new Map()
+        // Every anchored row is measured for identity, but only visible rows
+        // get a real band. Hidden runs that carry a failure/compaction kind
+        // become one synthetic folded marker (see foldedBands).
+        const measured = []
         let users = 0
         for (const row of rows) {
           // Hidden rows are observed too: a folded turn opening is a size
@@ -1618,30 +2125,41 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
             rowObserver.observe(row)
           }
           const rect = row.getBoundingClientRect()
-          if (rect.height <= 0) continue
+          const hidden = row.hasAttribute('hidden') || rect.height <= 0
           const kind = row.dataset.chatFlowKind || 'unknown'
-          const band = {
+          measured.push({
             el: row,
             kind,
-            index: next.length,
+            index: measured.length,
             top: rect.top - scrollerRect.top + scrollTop,
-            height: rect.height,
+            height: hidden ? 0 : rect.height,
             // Border-box height as the ResizeObserver will report it (a
             // transform in flight makes the rect differ); deltas are taken
             // against this, never against the rect.
             box: row.offsetHeight,
             error: failed.has(row),
+            hidden,
             userIndex: -1,
+          })
+        }
+        const plan = foldedBands(measured, 12)
+        const next = plan.bands
+        const byEl = new Map()
+        for (const band of next) {
+          if (band.folded === true) {
+            // Synthetic marker: no row element, only a position and tone.
+            band.anchorTone = band.error ? 'error' : 'mark'
+            continue
           }
-          if (isUserKind(kind)) {
+          if (isUserKind(band.kind)) {
             band.userIndex = users
             users += 1
           }
-          const tone = band.error && !isUserKind(kind) ? 'error' : ANCHOR_TONES[kind]
+          const tone = band.error && !isUserKind(band.kind) ? 'error' : ANCHOR_TONES[band.kind]
           if (tone !== undefined) band.anchorTone = tone
-          next.push(band)
-          byEl.set(row, band)
+          byEl.set(band.el, band)
         }
+        foldedBandsList = plan.folded
         // Rows that left the scrollport (a session switch, a replaced
         // window) are let go, hidden or not; a detached row under
         // observation reports nothing but is still held.
@@ -1822,15 +2340,26 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
           if (dot.dataset.tone !== anchor.tone) dot.dataset.tone = anchor.tone
           if (dot.dataset.active !== undefined) delete dot.dataset.active
           const id = String(anchor.index)
-          const stamp = String(userTotal) + '.' + String(labelRev)
+          const stamp = String(userTotal) + '.' + String(labelRev) + '.' + anchor.tone + '.' + band.kind
+            + (band.folded === true ? '.f' : '')
           if (dot.dataset.index === id && dot.dataset.total === stamp) continue
           dot.dataset.index = id
           dot.dataset.total = stamp
           const counted = band.userIndex >= 0 && userTotal > 1
-          const label = kindLabel(band.kind)
-            + (counted ? ' ' + (band.userIndex + 1) + '/' + userTotal : '')
-          dot.title = label
+          const label = band.folded === true
+            ? tr('foldedLabel', { kinds: band.foldedKinds.map(kindLabel).join(' / ') })
+            : kindLabel(band.kind) + (counted ? ' ' + (band.userIndex + 1) + '/' + userTotal : '')
           dot.setAttribute('aria-label', label)
+          if (anchor.tone === 'user') {
+            // User dots keep the native title; the wall opens on hover.
+            dot.title = label
+            dot.removeAttribute('aria-describedby')
+          } else {
+            // Failure / compaction / folded anchors carry a textual tooltip
+            // with the kind label and a short excerpt of the row.
+            dot.removeAttribute('title')
+            dot.setAttribute('aria-describedby', tip.id)
+          }
         }
         activeAnchor = -1
       }
@@ -1955,6 +2484,25 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         const x = railW - width
         ctx.globalAlpha = hovered ? 1 : spec.alpha
         ctx.fillStyle = band.error ? tones.error : tones[spec.tone]
+        if (band.folded === true) {
+          // A folded run is drawn as a broken boundary: a hatched tick across
+          // the top and a slim edge, in the failure colour when it holds a
+          // failure, otherwise the mark colour. Hover lifts it like a band.
+          const yy = Math.round(y)
+          ctx.globalAlpha = hovered ? 1 : 0.95
+          for (let k = 0; k * 4 < railW; k += 1) {
+            ctx.fillRect(k * 4, yy, 2, 2)
+          }
+          ctx.fillRect(railW - 2, yy, 2, Math.max(4, height))
+          if (hovered) {
+            ctx.shadowColor = ctx.fillStyle
+            ctx.shadowBlur = 7
+            ctx.fillRect(railW - 2, yy, 2, Math.max(4, height))
+            ctx.shadowBlur = 0
+            ctx.shadowColor = 'transparent'
+          }
+          return
+        }
         if (spec.rule === true) {
           // A compaction is a boundary, not a body: draw it as a rule so
           // "the model stopped seeing history here" reads at a glance.
@@ -2015,6 +2563,8 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
        * @param view - display mapping.
        */
       function paintCanvas(view) {
+        // No 2D context: never touch g/gb, the DOM fallback covers the rail.
+        if (!canvasReady) return
         const tones = palette()
         const ratio = window.devicePixelRatio || 1
         const strata = canvasSignatureOf({
@@ -2053,6 +2603,97 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         g.setTransform(ratio, 0, 0, ratio, 0, 0)
         paintBand(g, hovered, view, tones, true)
         g.globalAlpha = 1
+      }
+
+      /**
+       * DOM fallback for the canvas rail: thin coloured band elements on the
+       * rail plus a text list of every anchor with click-to-jump. Used only
+       * when a 2D context could not be obtained; the native scrollbar stays.
+       * @param view - display mapping.
+       */
+      function paintFallback(view) {
+        const checksum = bands.reduce((sum, band) => sum
+          + Math.round(band.top) + (band.error === true ? 7 : 0) + (band.folded === true ? 13 : 0), 0)
+        const signature = [
+          railH, railW, contentHeight, bands.length, Math.round(view.offset),
+          Math.round(view.k * 1e4), checksum, labelRev,
+        ].join(':')
+        if (signature === fallbackSignature) return
+        fallbackSignature = signature
+        const tones = palette()
+        fallbackRail.textContent = ''
+        const slack = 8 / view.k
+        const range = visibleRange(bands, view.offset - slack, view.offset + railH / view.k + slack)
+        for (let index = range.start; index <= range.end; index += 1) {
+          const band = bands[index]
+          const { y, h, spec } = geometryOf(band, view)
+          if (y + h < -4 || y > railH + 4) continue
+          const el = doc.createElement('div')
+          el.className = 'dsh-strata-fallback-band'
+          el.style.top = Math.round(y) + 'px'
+          el.style.right = '0px'
+          el.style.height = Math.max(1, Math.round(h)) + 'px'
+          el.style.width = Math.max(2, Math.round(railW * spec.width)) + 'px'
+          el.style.background = band.error ? tones.error : tones[spec.tone]
+          el.style.opacity = String(spec.alpha)
+          if (spec.rule === true) {
+            el.style.width = '100%'
+            el.style.height = '1px'
+          }
+          if (band.folded === true) {
+            el.style.background = 'repeating-linear-gradient(45deg,'
+              + (band.error ? tones.error : tones.mark) + ' 0 2px, transparent 2px 4px)'
+            el.style.width = '100%'
+            el.style.height = Math.max(3, Math.round(h)) + 'px'
+          }
+          fallbackRail.append(el)
+        }
+        fallbackList.textContent = ''
+        for (const index of anchorCandidates) {
+          const band = bands[index]
+          if (band === undefined) continue
+          const li = doc.createElement('li')
+          const button = doc.createElement('button')
+          button.type = 'button'
+          button.dataset.fallbackIndex = String(index)
+          button.textContent = anchorLabel(band)
+          li.append(button)
+          fallbackList.append(li)
+        }
+        fallbackPanel.setAttribute('aria-label',
+          tr('fallbackTitle') + ' — ' + tr('fallbackSummary', { n: anchorCandidates.length }))
+      }
+
+      /**
+       * Refresh the visually hidden aria-live summary. Called on scroll
+       * settle, after a rebuild and on load-state changes; only writes when
+       * the sentence actually changed.
+       */
+      function updateSummary() {
+        if (!root.isConnected) return
+        let failures = 0
+        let tools = 0
+        for (const band of bands) {
+          if (band.error === true) failures += 1
+          if (band.kind === 'tool-call' || band.kind === 'command') tools += 1
+        }
+        const denom = Math.max(1, contentHeight - scroller.clientHeight)
+        const viewport = Math.round(clamp(scroller.scrollTop / denom, 0, 1) * 100)
+        let hiddenFailures = 0
+        for (const marker of foldedBandsList) {
+          if (marker.error === true) hiddenFailures += 1
+        }
+        const text = summarizeMap({
+          prompts: userTotal,
+          failures,
+          tools,
+          viewport,
+          hiddenFailures,
+          loading: root.dataset.loading === '1',
+        }, tr)
+        if (text === liveSummary) return
+        liveSummary = text
+        srStatus.textContent = text
       }
 
       /**
@@ -2103,10 +2744,16 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
           // from the previous session read out.
           root.setAttribute('aria-hidden', next ? 'false' : 'true')
           rail.tabIndex = next ? 0 : -1
+          root.dataset.fallback = canvasReady ? '0' : '1'
+          fallbackPanel.dataset.show = next && !canvasReady ? '1' : '0'
         }
         suppressNativeThumb(next)
         suppressNativeTurnRail(next)
-        if (!next) closeWall()
+        if (!next) {
+          closeWall()
+          closeHelp()
+          hideTip()
+        }
       }
 
       /**
@@ -2328,7 +2975,9 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         const view = viewParams()
         syncAnchors(view)
         paintCanvas(view)
+        if (!canvasReady) paintFallback(view)
         paintLens(view)
+        updateSummary()
         maybeAutoLoadOlder()
         if (wallOpen) updateWallLinks()
         if (animating) schedule()
@@ -2371,6 +3020,74 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         const text = raw.replace(/\s+/g, ' ').trim()
         if (text === '') return tr('empty')
         return text.length > 220 ? text.slice(0, 220) + '…' : text
+      }
+
+      /**
+       * Readable label for one anchor candidate (dot or fallback list entry).
+       * @param band - anchor band (visible row or synthetic folded marker).
+       * @returns the label.
+       */
+      function anchorLabel(band) {
+        if (band.folded === true) {
+          return tr('foldedLabel', { kinds: band.foldedKinds.map(kindLabel).join(' / ') })
+        }
+        const counted = band.userIndex >= 0 && userTotal > 1
+        return kindLabel(band.kind)
+          + (counted ? ' ' + (band.userIndex + 1) + '/' + userTotal : '')
+      }
+
+      /**
+       * Textual tooltip payload for a failure / compaction / folded anchor.
+       * @param band - anchor band.
+       * @returns `{ kind, text, tone }`.
+       */
+      function anchorTipFor(band) {
+        if (band.folded === true) {
+          const kinds = band.foldedKinds.map(kindLabel).join(' / ')
+          return {
+            kind: tr('foldedLabel', { kinds }),
+            text: tr('foldedDetail', { kinds }),
+            tone: band.error ? 'error' : 'mark',
+          }
+        }
+        const raw = band.el === null || band.el === undefined
+          ? ''
+          : (band.el.innerText || band.el.textContent || '')
+        const excerpt = excerptOfText(raw, 180, '')
+        const failure = band.error === true || band.kind === 'turn-error' || band.kind === 'turn-max-tokens'
+        const text = failure
+          ? tr('failureExcerpt') + ' ' + (excerpt === '' ? tr('failureEmpty') : excerpt)
+          : (excerpt === '' ? tr('empty') : excerpt)
+        return { kind: kindLabel(band.kind), text, tone: failure ? 'error' : 'mark' }
+      }
+
+      /**
+       * Show the textual tooltip next to an anchor dot.
+       * @param dot - anchor element.
+       * @param band - its band.
+       */
+      function showTip(dot, band) {
+        if (band === undefined) return
+        const info = anchorTipFor(band)
+        tip.dataset.tone = info.tone
+        tipKind.textContent = info.kind
+        tipBody.textContent = info.text
+        tip.dataset.show = '1'
+        const rect = dot.getBoundingClientRect()
+        const tw = tip.offsetWidth || 220
+        const th = tip.offsetHeight || 44
+        let left = rect.left - tw - 10
+        if (left < 4) left = rect.right + 8
+        let top = rect.top - 4
+        if (top + th > window.innerHeight - 4) top = window.innerHeight - th - 4
+        if (top < 4) top = 4
+        tip.style.left = Math.round(left) + 'px'
+        tip.style.top = Math.round(top) + 'px'
+      }
+
+      /** Hide the anchor tooltip. */
+      function hideTip() {
+        if (tip.dataset.show !== '0') tip.dataset.show = '0'
       }
 
       // ── clue wall: every user message, full screen ──────────────────────
@@ -3027,6 +3744,12 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       const onWallOver = (event) => spotlightCard(event.target)
       const onWallFocus = (event) => spotlightCard(event.target)
       const onWallKey = (event) => {
+        if (event.key === 'Escape' && helpOpen) {
+          event.stopPropagation()
+          closeHelp()
+          helpButton.focus({ preventScroll: true })
+          return
+        }
         if (!wallOpen) return
         if (event.key === 'Escape') {
           event.stopPropagation()
@@ -3089,7 +3812,7 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         pinnedEl = band.el
         pinnedUntil = Date.now() + 6000
         scroller.scrollTo({ top: target, behavior: 'smooth' })
-        if (typeof band.el.animate !== 'function') return
+        if (band.el === null || band.el === undefined || typeof band.el.animate !== 'function') return
         // A Web Animation leaves no class or inline style behind, so a React
         // re-render of that row cannot clobber it mid-flight.
         const tones = palette()
@@ -3198,12 +3921,57 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       /** Reflect the active zoom on the switcher buttons. */
       function paintZoom() {
         for (const button of zoomer.children) {
+          if (button.dataset.zoom === undefined) continue
           const on = button.dataset.zoom === zoomMode
           button.dataset.active = on ? '1' : '0'
           button.setAttribute('aria-pressed', on ? 'true' : 'false')
         }
       }
       paintZoom()
+
+      let helpOpen = false
+      /** Open the legend/settings popover. */
+      function openHelp() {
+        if (helpOpen) return
+        helpOpen = true
+        helpPanel.dataset.show = '1'
+        helpButton.setAttribute('aria-expanded', 'true')
+      }
+      /** Close the legend/settings popover. */
+      function closeHelp() {
+        if (!helpOpen) return
+        helpOpen = false
+        helpPanel.dataset.show = '0'
+        helpButton.setAttribute('aria-expanded', 'false')
+      }
+      const onHelpClick = () => {
+        if (helpOpen) closeHelp()
+        else openHelp()
+      }
+      helpButton.addEventListener('click', onHelpClick)
+      const onHelpChange = (event) => {
+        const target = event.target
+        if (target instanceof Element && target.dataset.strataNativeRail === '1') {
+          applyNativeRailChoice(target.checked === true)
+        }
+      }
+      helpPanel.addEventListener('change', onHelpChange)
+      const onDocPointerDown = (event) => {
+        if (!helpOpen) return
+        const target = event.target
+        if (target instanceof Element && (helpPanel.contains(target) || helpButton.contains(target))) return
+        closeHelp()
+      }
+      doc.addEventListener('pointerdown', onDocPointerDown, true)
+      const onFallbackClick = (event) => {
+        const button = event.target instanceof Element
+          ? event.target.closest('button[data-fallback-index]')
+          : null
+        if (button === null) return
+        const index = Number(button.dataset.fallbackIndex)
+        if (Number.isInteger(index)) jumpTo(index)
+      }
+      fallbackList.addEventListener('click', onFallbackClick)
 
       const onZoomClick = (event) => {
         const button = event.target instanceof Element
@@ -3342,6 +4110,8 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         hoverIndex = index
         canvasSignature = ''
         if (isUserKind(bands[index].kind)) openWall(bands[index].userIndex)
+        const dot = event.target instanceof Element ? event.target.closest('.dsh-strata-anchor') : null
+        if (dot !== null && bands[index].anchorTone !== 'user') showTip(dot, bands[index])
         schedule()
       }
       const onAnchorOut = (event) => {
@@ -3349,11 +4119,23 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         if (anchorIndexOf(event.relatedTarget) !== -1) return
         hoverIndex = -1
         canvasSignature = ''
+        hideTip()
         schedule()
       }
+      const onAnchorFocusIn = (event) => {
+        const dot = event.target instanceof Element ? event.target.closest('.dsh-strata-anchor') : null
+        if (dot === null) return
+        const index = Number(dot.dataset.index)
+        if (Number.isInteger(index) && bands[index] !== undefined && bands[index].anchorTone !== 'user') {
+          showTip(dot, bands[index])
+        }
+      }
+      const onAnchorFocusOut = () => hideTip()
       anchorsEl.addEventListener('click', onAnchorClick)
       anchorsEl.addEventListener('mouseover', onAnchorOver)
       anchorsEl.addEventListener('mouseout', onAnchorOut)
+      anchorsEl.addEventListener('focusin', onAnchorFocusIn)
+      anchorsEl.addEventListener('focusout', onAnchorFocusOut)
       // The dots sit outside the rail, but a wheel gesture over them should
       // scroll the transcript all the same — dead zones read as bugs.
       anchorsEl.addEventListener('wheel', onWheel, { passive: false })
@@ -3401,6 +4183,19 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
           button.title = tr(z.key)
           button.setAttribute('aria-label', tr(z.key))
         }
+        helpButton.title = tr('help')
+        helpButton.setAttribute('aria-label', tr('help'))
+        helpPanel.setAttribute('aria-label', tr('helpTitle'))
+        helpTitle.textContent = tr('helpTitle')
+        for (const label of legendList.querySelectorAll('[data-legend-key]')) {
+          label.textContent = tr(label.dataset.legendKey)
+        }
+        railToggleText.textContent = tr('keepNativeRail')
+        helpHint.textContent = tr('helpHint')
+        fallbackTitle.textContent = tr('fallbackTitle')
+        fallbackHint.textContent = tr('fallbackHint')
+        fallbackSignature = ''
+        liveSummary = ''
         older.title = tr(root.dataset.loadstate === 'incomplete' ? 'incomplete' : 'older')
         labelRev += 1
         anchorSignature = ''
@@ -3440,7 +4235,10 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       root.__dshStrata = {
         bands: () => bands.map((band) => ({
           kind: band.kind, top: band.top, height: band.height, box: band.box,
-          error: band.error, hidden: band.el.hasAttribute('hidden'),
+          error: band.error,
+          hidden: band.el === null || band.el === undefined || band.el.hasAttribute('hidden'),
+          folded: band.folded === true,
+          foldedKinds: band.foldedKinds === undefined ? null : band.foldedKinds.slice(),
         })),
         contentHeight: () => contentHeight,
         userTotal: () => userTotal,
@@ -3471,9 +4269,15 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         rail.removeEventListener('dblclick', onDoubleClick)
         rail.removeEventListener('keydown', onKeyDown)
         zoomer.removeEventListener('click', onZoomClick)
+        helpButton.removeEventListener('click', onHelpClick)
+        helpPanel.removeEventListener('change', onHelpChange)
+        doc.removeEventListener('pointerdown', onDocPointerDown, true)
+        fallbackList.removeEventListener('click', onFallbackClick)
         anchorsEl.removeEventListener('click', onAnchorClick)
         anchorsEl.removeEventListener('mouseover', onAnchorOver)
         anchorsEl.removeEventListener('mouseout', onAnchorOut)
+        anchorsEl.removeEventListener('focusin', onAnchorFocusIn)
+        anchorsEl.removeEventListener('focusout', onAnchorFocusOut)
         anchorsEl.removeEventListener('wheel', onWheel)
         // Hand back what the map took over — the scrollbar with its original
         // inline values, the host's turn rail — before letting go.
@@ -3481,6 +4285,7 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         turnRail.release()
         if (scroller !== null) {
           scroller.removeEventListener('scroll', schedule)
+          scroller.removeEventListener('scroll', noteScroll)
           scroller.removeEventListener('wheel', releasePin)
           scroller.removeEventListener('pointerdown', releasePin)
         }
@@ -3490,6 +4295,7 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         flowObserver.disconnect()
         themeObserver.disconnect()
         if (wallCloseTimer !== 0) window.clearTimeout(wallCloseTimer)
+        if (srTimer !== 0) window.clearTimeout(srTimer)
         wall.removeEventListener('click', onWallClick)
         wall.removeEventListener('mouseover', onWallOver)
         wall.removeEventListener('focusin', onWallFocus)
@@ -3500,6 +4306,9 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
         doc.removeEventListener('keydown', onWallKey, true)
         resetWall()
         wall.remove()
+        helpPanel.remove()
+        tip.remove()
+        fallbackPanel.remove()
         anchorsEl.remove()
         rail.remove()
         zoomer.remove()
@@ -3626,6 +4435,10 @@ body:has([aria-modal="true"]:not([hidden])) .dsh-strata-wall * { visibility: hid
       createHistoryLoader,
       LOAD_PAGE_CAP,
       LOAD_PAGE_TIMEOUT,
+      FOLD_MARK_KINDS,
+      foldedBands,
+      summarizeMap,
+      excerptOfText,
     }
     return module.exports
   },

@@ -6,6 +6,7 @@ const {
   windowFor, canvasSignatureOf, scrubTarget, visibleRange, wheelPixels,
   createThumbSuppressor, createTurnRailSuppressor, createI18n, interpolate, DICT, promptOf, parsePrompts, createPromptParser,
   createPromptStore, createHistoryLoader, LOAD_PAGE_CAP, CSS,
+  foldedBands, summarizeMap, excerptOfText, FOLD_MARK_KINDS,
 } = internals
 
 test('module loads under the factory format', () => {
@@ -565,4 +566,137 @@ test('an open aria-modal dialog hides the rail and the whole wall', () => {
   assert.ok(rule.includes(modal + ' .dsh-strata-wall *'))
   assert.match(rule, /visibility:\s*hidden/)
   assert.doesNotMatch(rule, /display:\s*none/)
+})
+
+// ── #6-1: hidden rows keep a visible marker when they matter ──────────────
+test('foldedBands keeps visible rows and marks a hidden failure/compaction run', () => {
+  const rows = [
+    { kind: 'user', top: 0, height: 20, hidden: false, error: false },
+    { kind: 'assistant-step', top: 20, height: 40, hidden: false, error: false },
+    { kind: 'tool-call', top: 60, height: 10, hidden: true, error: true },
+    { kind: 'assistant-step', top: 70, height: 10, hidden: true, error: false },
+    { kind: 'compaction', top: 80, height: 10, hidden: true, error: false },
+    { kind: 'user', top: 90, height: 20, hidden: false, error: false },
+  ]
+  const before = rows.map((row) => ({ ...row }))
+  const { bands, folded } = foldedBands(rows, 12)
+  assert.deepEqual(rows, before, 'input rows are not mutated')
+  assert.equal(folded.length, 1)
+  const marker = folded[0]
+  assert.equal(marker.folded, true)
+  assert.equal(marker.el, null)
+  assert.equal(marker.top, 60, 'marker sits at the last visible row above the run')
+  assert.equal(marker.height, 12)
+  assert.equal(marker.error, true)
+  assert.deepEqual(marker.foldedKinds, ['compaction'])
+  assert.equal(marker.kind, 'compaction')
+  assert.deepEqual(bands.map((band) => band.kind),
+    ['user', 'assistant-step', 'compaction', 'user'])
+  assert.deepEqual(bands.map((band) => band.index), [0, 1, 2, 3])
+  assert.equal(bands[0].folded, false)
+  assert.equal(bands[3].folded, false)
+  assert.equal(bands[3].top, 90)
+})
+
+test('foldedBands: a hidden failure with no special kind becomes a turn-error marker', () => {
+  const rows = [
+    { kind: 'user', top: 0, height: 20, hidden: false, error: false },
+    { kind: 'tool-call', top: 20, height: 10, hidden: true, error: true },
+    { kind: 'user', top: 30, height: 20, hidden: false, error: false },
+  ]
+  const { folded } = foldedBands(rows)
+  assert.equal(folded.length, 1)
+  assert.equal(folded[0].kind, 'turn-error')
+  assert.deepEqual(folded[0].foldedKinds, ['turn-error'])
+  assert.equal(folded[0].error, true)
+  assert.equal(folded[0].top, 20)
+})
+
+test('foldedBands: plain hidden rows add no marker; hidden mark at the top anchors to next visible row', () => {
+  const plain = foldedBands([
+    { kind: 'user', top: 0, height: 20, hidden: false },
+    { kind: 'assistant-step', top: 20, height: 30, hidden: true },
+    { kind: 'assistant-step', top: 50, height: 30, hidden: true },
+    { kind: 'user', top: 80, height: 20, hidden: false },
+  ])
+  assert.equal(plain.folded.length, 0)
+  assert.equal(plain.bands.length, 2)
+  const top = foldedBands([
+    { kind: 'turn-error', top: 0, height: 10, hidden: true, error: true },
+    { kind: 'user', top: 10, height: 20, hidden: false },
+  ])
+  assert.equal(top.folded.length, 1)
+  assert.equal(top.folded[0].top, 10, 'no visible row above: anchored at the next visible row')
+  assert.equal(top.bands[0].folded, true, 'tie sorts before the visible row it precedes')
+  assert.equal(top.bands[1].kind, 'user')
+  const onlyHidden = foldedBands([
+    { kind: 'compaction', top: 5, height: 10, hidden: true },
+  ])
+  assert.equal(onlyHidden.folded.length, 1)
+  assert.equal(onlyHidden.folded[0].top, 5)
+  assert.equal(onlyHidden.bands.length, 1)
+})
+
+test('FOLD_MARK_KINDS lists failures and compaction boundaries only', () => {
+  assert.deepEqual(Object.keys(FOLD_MARK_KINDS).sort(),
+    ['compaction', 'manual-compaction', 'model-retry', 'turn-error', 'turn-max-tokens'])
+})
+
+// ── #6-5: screen-reader summary text ──────────────────────────────────────
+test('summarizeMap builds the live-region sentence', () => {
+  const t = (key, vars) => {
+    if (key === 'summary') {
+      return `${vars.prompts} prompts, ${vars.failures} failures, ${vars.tools} tool calls; viewport at ${vars.viewport}%`
+    }
+    if (key === 'summaryFolded') return `${vars.n} folded failure(s)`
+    if (key === 'summaryLoading') return 'loading earlier history'
+    return key
+  }
+  assert.equal(
+    summarizeMap({ prompts: 4, failures: 2, tools: 7, viewport: 42.4 }, t),
+    '4 prompts, 2 failures, 7 tool calls; viewport at 42%',
+  )
+  assert.equal(
+    summarizeMap({
+      prompts: 4, failures: 2, tools: 7, viewport: 120,
+      hiddenFailures: 1, loading: true, status: 'done',
+    }, t),
+    '4 prompts, 2 failures, 7 tool calls; viewport at 100% 1 folded failure(s) loading earlier history done',
+  )
+  assert.equal(summarizeMap(null, t), '0 prompts, 0 failures, 0 tool calls; viewport at 0%')
+  // Both shipped locales carry the template with the four placeholders.
+  for (const lang of ['zh', 'en']) {
+    for (const key of ['summary', 'summaryFolded', 'summaryLoading', 'foldedLabel', 'foldedDetail',
+      'fallbackTitle', 'fallbackHint', 'fallbackSummary', 'failureExcerpt', 'failureEmpty']) {
+      assert.equal(typeof DICT[lang][key], 'string', `${lang}.${key} missing`)
+    }
+    assert.match(DICT[lang].summary, /\{prompts\}/)
+    assert.match(DICT[lang].summary, /\{failures\}/)
+    assert.match(DICT[lang].summary, /\{tools\}/)
+    assert.match(DICT[lang].summary, /\{viewport\}/)
+    assert.match(DICT[lang].summaryFolded, /\{n\}/)
+  }
+})
+
+test('excerptOfText collapses whitespace and bounds the tooltip text', () => {
+  assert.equal(excerptOfText('  a\n\tb   c ', 10), 'a b c')
+  assert.equal(excerptOfText('abcdefghij', 4), 'abcd…')
+  assert.equal(excerptOfText('', 10, '(none)'), '(none)')
+  assert.equal(excerptOfText(undefined, 10), '')
+  assert.equal(excerptOfText(null, 10), '')
+  assert.equal(excerptOfText('x', 1), 'x')
+})
+
+// ── #6-2/#6-4: fallback and legend surface are styled ─────────────────────
+test('CSS carries the visually hidden live region, help popover, tooltip and fallback styles', () => {
+  assert.match(CSS, /\.dsh-strata-sr-status\s*\{[^}]*position:\s*absolute/)
+  assert.match(CSS, /\.dsh-strata-help\s*\{/)
+  assert.match(CSS, /\.dsh-strata-help\[data-show="1"\]/)
+  assert.match(CSS, /\.dsh-strata-legend\s*\{/)
+  assert.match(CSS, /\.dsh-strata-swatch\[data-tone="user"\]/)
+  assert.match(CSS, /\.dsh-strata-tip\[data-show="1"\]/)
+  assert.match(CSS, /\.dsh-strata-fallback\s*\{/)
+  assert.match(CSS, /\.dsh-strata-fallback\[data-show="1"\]/)
+  assert.match(CSS, /\.dsh-strata-fallback-rail\s*\{/)
+  assert.match(CSS, /\.dsh-strata-fallback-band\s*\{/)
 })

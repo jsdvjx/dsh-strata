@@ -35,10 +35,14 @@ where it went wrong.
 | Amber | a model retry, or a turn cut short by the output cap |
 | Red | a failed turn — or any tool/command row that reported an error |
 | Horizontal rule | a compaction checkpoint: where the model stopped seeing the history above |
+| Hatched tick + edge | a folded region that still contains a failure or compaction boundary |
 | Rounded outline | the viewport lens (drag it) |
 
 The ragged left edge is the index: every blue bar is a turn you started, and the block of
 agent work under it is what that turn cost.
+
+The same colour key is available in the app: hover or focus the rail, then click **?** in
+the control cluster under it to open the legend and settings popover.
 
 ## It replaces the scrollbar
 
@@ -68,6 +72,9 @@ localStorage['dsh-strata.native-turn-rail'] = 'keep'
 and reload. On DSH releases without that rail (0.1.1-rc.2 and earlier) there
 is nothing to hide and nothing changes.
 
+The same switch lives in the **?** legend popover (*Keep the native turn rail*),
+so no console visit is needed; it writes the same `localStorage` key.
+
 ## Anchors
 
 Beside the rail is a column of clickable anchor dots — **blue for every message you sent,
@@ -75,6 +82,11 @@ red for every failed tool call or command**. Click one to jump there. The dot fo
 you are reading stays enlarged, so the anchors double as a position indicator. Anchors that
 would collide collapse to keep the column readable; failures never collapse, since they are
 usually the reason you reached for the map.
+
+**Failure, compaction and folded anchors carry a text tooltip**: hover or focus a red or
+hatched anchor to read its kind and a short excerpt of the row (or of the folded region).
+If a folded region hides a failed turn, tool call or compaction boundary, the map keeps a
+visible hatched marker at that spot instead of letting it disappear — see below.
 
 ## The clue wall
 
@@ -118,6 +130,10 @@ history shifts the window, never the scale.
 - **Wheel** over the rail or the dots to scroll the transcript.
 - **Keyboard**: the rail is focusable — arrows nudge, PageUp/PageDown page,
   Home/End jump to the ends (`role=scrollbar` with a live `aria-valuenow`).
+- **?** opens the legend and settings popover (Esc or a click outside closes it); it also
+  toggles the native turn rail. Tab to a red/hatched anchor to read its tooltip.
+- **Screen readers** get a polite `aria-live` summary — prompts, failures, tool calls and
+  the viewport percentage — refreshed once scrolling settles and after the map rebuilds.
 - **Double-click** to pin the rail open (persisted per browser).
 - Older history loads by itself: scroll (or drag the lens) to the top and the transcript's
   own *load older* fires, the map rescaling as history arrives. The faint `⌃` above the rail
@@ -136,7 +152,10 @@ not scroll, or a non-chat view such as Trajectory.
 What 0.1.2 brought, and what the map does about it:
 
 - **Turn folding** (Compact mode hides a finished turn's process rows in place): folded
-  rows leave the map the moment they fold, and come back the moment they open.
+  rows leave the map the moment they fold, and come back the moment they open. A folded
+  run that contains a failure (`turn-error`, `turn-max-tokens`, `model-retry`, a failed
+  row) or a compaction boundary is NOT dropped silently: it stays as a hatched folded
+  marker with its own anchor and tooltip.
 - **The turn navigator**: hidden while the map is up, handed back when it stands down
   (`localStorage['dsh-strata.native-turn-rail'] = 'keep'` keeps both).
 - **The content-width handle** sits under the dot column at laptop widths: the column
@@ -204,6 +223,10 @@ disables the transitions.
 - Hiding the host's turn rail is keyed on the stylesheet that rail ships
   (the rule declaring `--turn-rail-band`). A DSH that stops shipping it under
   that name gets its rail back, not a broken map.
+- **No 2D canvas context** (disabled canvas, GPU reset, memory pressure): the map
+  degrades to a DOM rail and a text list of anchors that jump on click; the native
+  scrollbar and turn rail are left alone. A null or throwing `getContext('2d')` never
+  throws out of paint.
 
 ## Development
 
