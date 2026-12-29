@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- **Hidden failures and compaction boundaries no longer vanish (#6).** Folded rows
+  (host `hidden` attribute or zero height) that carry a `turn-error`,
+  `turn-max-tokens`, `model-retry`, compaction kind, or a failed tool/command row
+  stay on the map as one hatched folded marker per hidden run, anchored at the
+  last visible row above it (or the next visible row when the run starts the
+  transcript). Plain folded rows still leave the map as before.
+- **No more crash or blank rail without a 2D context (#6).** A null (or throwing)
+  `canvas.getContext('2d')` for either the visible canvas or the offscreen base
+  now degrades the map to a DOM rail plus a clickable text list of anchors; the
+  native scrollbar and turn rail are left alone instead of being suppressed.
+- **Legend and native-rail switch inside the UI (#6).** A **?** button in the
+  control cluster opens a legend (every band colour, failure, compaction rule,
+  folded marker) and a "Keep the native turn rail" checkbox that writes the same
+  `localStorage['dsh-strata.native-turn-rail']` key the console escape hatch uses
+  and applies immediately. Esc or a click outside closes it.
+- **Text tooltips on failure, compaction and folded anchors (#6).** Hovering or
+  focusing a non-user anchor shows its kind label plus a bounded excerpt of the
+  row (or of the folded region); the rail's native `title` stays on user dots.
+- **Screen-reader summary (#6).** A visually hidden `role="status"`
+  `aria-live="polite"` region announces prompts, failures, tool calls and the
+  viewport percentage, refreshed once scrolling settles and after each rebuild.
+- **Tests are locale-independent.** `test/load.js` pins `navigator.language` to
+  `en-US`, so the built-in i18n fallback tests no longer fail on machines whose
+  ICU locale is Chinese.
+- New `internals` exports: `foldedBands`, `summarizeMap`, `excerptOfText`,
+  `FOLD_MARK_KINDS`, with unit tests for folded-run planning, summary text,
+  excerpts and the new styles.
+
 ## 0.12.1 — 2026-09-11
 
 - **The map no longer paints over the settings dialog (#3).** The map lives
